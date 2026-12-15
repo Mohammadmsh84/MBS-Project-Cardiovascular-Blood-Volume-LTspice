@@ -1,0 +1,53 @@
+* Lumped-Parameter Cardiovascular System - Blood Volume Sub-Model
+* Based on IEEE Access (2024) and Report.pdf
+
+* -----------------------------------------------------------
+* 1. Physiological Parameters (Calibration Data)
+* Example values based on Subject data from the article
+* -----------------------------------------------------------
+.param alpha_U = 0.2193
+.param alpha_V = 0.3807
+.param K_P_BV = 0.01064
+.param A_U_BV = -0.05   ; Placeholder (Needs specific subject calibration)
+.param A_V_BV = -0.05   ; Placeholder (Needs specific subject calibration)
+.param BV_0 = 2.338     ; Baseline Blood Volume in Liters
+
+* -----------------------------------------------------------
+* 2. Input Signals: U(t) and V(t) [Liters/min]
+* Using Piecewise Linear (PWL) to simulate infusion and hemorrhage
+* -----------------------------------------------------------
+* V(t): Hemorrhage profile (Loss)
+V_V V 0 PWL(0 0 10 0 10.1 0.025 25 0.025 25.1 0)
+
+* U(t): Fluid Infusion profile
+V_U U 0 PWL(0 0 30 0 30.1 0.06 60 0.06 60.1 0)
+
+* -----------------------------------------------------------
+* 3. Sub-Model 1 Equations (Behavioral Sources)
+* -----------------------------------------------------------
+* Equation 1: r_{U,BV}(t) - Reference change due to infusion
+* Integral of [A_U_BV * r_U_BV + (1/(1+alpha_U)) * U(t)] with Initial Condition = 0
+B1 r_U 0 V=idt( {A_U_BV} * V(r_U) + (1/(1+{alpha_U})) * V(U) )
+
+* Equation 2: r_{V,BV}(t) - Reference change due to loss
+* Integral of [A_V_BV * r_V_BV + (1/(1+alpha_V)) * V(t)] with Initial Condition = 0
+B2 r_V 0 V=idt( {A_V_BV} * V(r_V) + (1/(1+{alpha_V})) * V(V) )
+
+* Equation 3: r_{BV}(t) - Total reference change
+B3 r_BV 0 V=V(r_U) + V(r_V)
+
+* Equation 4 (from article Eq 5): q(t) - Fluid shift mechanism
+* q(t) = K_P_BV * (BV(t) - BV_0 - r_BV(t))
+B4 q 0 V={K_P_BV} * (V(BV) - {BV_0} - V(r_BV))
+
+* Equation 5 (from article Eq 4): BV(t) - Overall Blood Volume
+* Integral of [U(t) - V(t) - q(t)] with Initial Condition = BV_0
+B5 BV 0 V=idt( V(U) - V(V) - V(q) , {BV_0} )
+
+* -----------------------------------------------------------
+* 4. Simulation Settings
+* Transient analysis for 180 minutes
+* -----------------------------------------------------------
+.tran 0 180 0 0.1
+.probe
+.end

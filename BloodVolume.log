@@ -1,0 +1,39 @@
+LTspice 24.1.5 for Windows
+Circuit: C:\Users\USER\Desktop\BloodVolume.net
+Start Time: Mon Jul 27 13:39:57 2026
+    --- Expanded Netlist ---
+.options maxstep=0.1 method="gear"
+
+V_V V 0 PWL=+0,0,+10,0,+0.09999999999999964,0.025,+14.9,0.025,+0.10000000000000142,0
+V_U U 0 PWL=+0,0,+30,0,+0.10000000000000142,0.06,+29.9,0.06,+0.10000000000000142,0
+B1 0 r_U I=(-0.05*v(r_u))+(0.8201427048306404*v(u))
+B2 0 r_V I=(-0.05*v(r_v))+(0.7242702976750923*v(v))
+B3 r_BV 0 V=v(r_u)+v(r_v)
+B4 q 0 V=0.01064*((v(bv)-2.338)-v(r_bv))
+B5 0 BV I=(v(u)-v(v))-v(q)
+C5 BV 0 CAPACITANCE=1
+C1 r_U 0 CAPACITANCE=1
+C2 r_V 0 CAPACITANCE=1
+
+* .ic
+.ic V(r_u)=0
+.ic V(r_v)=0
+.ic V(bv)=2.338
+.end
+
+Options: maxstep=0.1  method=gear
+solver = Normal
+Maximum thread count: 20
+tnom = 27
+temp = 27
+method = Gear
+WARNING: Node r_u is floating and connected to current source B1.  It's .op solution is defined solely by a .ic statement.
+WARNING: Node r_v is floating and connected to current source B2.  It's .op solution is defined solely by a .ic statement.
+WARNING: Node bv is floating and connected to current source B5.  It's .op solution is defined solely by a .ic statement.
+
+Direct Newton iteration for .op point succeeded.
+Total elapsed time: 0.070 seconds.
+
+Files loaded:
+C:\Users\USER\Desktop\BloodVolume.net
+
